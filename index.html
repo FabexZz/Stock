@@ -65,6 +65,9 @@ header input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 4px #3b82f640
 
 .f .pill,.f select{box-shadow:0 2px 6px #14161f12;font-weight:600}
 .f .pill:hover,.f select:hover{border-color:#3b82f6}
+#ship{text-align:center;color:#71717a;font-size:14px;margin:0;padding:8px 0 80px}
+#top{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;width:48px;height:48px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:22px;box-shadow:0 8px 20px #14161f55}
+#top[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -80,7 +83,9 @@ header input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 4px #3b82f640
   <div class="f"><div class="r" id="cats"></div><div class="r s"><select id="size"></select><select id="sort"></select></div></div>
   <div id="count" aria-live="polite"></div>
   <div id="grid"></div>
+  <p id="ship"></p>
 </main>
+<button id="top" hidden onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
 <dialog id="zoom" onclick="this.close()"><img id="big" alt=""></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
 <script>
@@ -117,7 +122,9 @@ const order=(a,b)=>parseFloat(a)-parseFloat(b)||a.localeCompare(b);
 function options(el,list){const v=el.value;el.innerHTML=list.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');el.value=v;if(el.selectedIndex<0)el.selectedIndex=0}
 function labels(){
   const t=T[lang];document.documentElement.lang=lang;
-  $('title').textContent=t.title;$('sub').textContent=t.sub;$('q').placeholder=t.q;
+  $('title').textContent=t.title;
+  $('ship').textContent=lang==='pt'?'Os preços não incluem portes de envio.':'Prices do not include shipping.';
+  $('top').ariaLabel=lang==='pt'?'Voltar ao topo':'Back to top';$('sub').textContent=t.sub;$('q').placeholder=t.q;
   document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   options($('sort'),[['def',t.def],['low',t.low],['high',t.high]]);
   options($('size'),[['',t.size],...[...new Set(items.flatMap(p=>Object.keys(p.sizes)))].sort(order).map(s=>[s,s])]);
@@ -151,6 +158,7 @@ document.addEventListener('click',e=>{
   if(e.target.classList.contains('ph')){$('big').src=e.target.src;$('zoom').showModal()}
 });
 labels();
+addEventListener('scroll',()=>$('top').hidden=scrollY<400,{passive:true});
 fetch(CSV).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(text=>{
   items=group(Papa.parse(text,{header:true,skipEmptyLines:true,transform:v=>v.trim()}).data);
   state='ok';labels();
