@@ -35,6 +35,29 @@ footer{margin-top:auto;display:flex;justify-content:space-between;align-items:ce
 .used{display:inline-block;margin-top:12px;background:#fcd34d;color:#451a03;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 dialog{border:0;border-radius:16px;padding:0;max-width:94vw}dialog img{display:block;max-width:94vw;max-height:90vh}
 dialog::backdrop{background:#000c}
+body{background:#dbeafe}
+header{background:#0b2a5b;color:#fff}header small{color:#bfdbfe}
+header a.pill,header .lang button{background:transparent;color:#fff;border-color:#ffffff55}
+header [aria-pressed=true]{background:#fff!important;border-color:#fff!important;color:#0b2a5b!important}
+.sec{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.sec i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#0b2a5b;color:#fff;font-style:normal;font-size:20px}
+.sec h3{margin:0;text-transform:uppercase;letter-spacing:.08em}
+.sec span{background:#fff;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;color:#52525b}
+.sec hr{flex:1;border:0;border-top:2px solid #0b2a5b55}
+article{position:relative}
+.tag{position:absolute;top:10px;left:10px;background:#0b2a5b;color:#fff;border-radius:99px;padding:5px 11px;font-size:11px;font-weight:700;text-transform:uppercase}
+body{background:#fff}
+header{background:#e6e6e6;color:#14161f;border:0}
+h1{color:#2563eb;letter-spacing:.3em}header small{color:#52525b}
+header input{background:#14161f;border-color:#14161f;color:#fff;border-radius:99px}
+header a.pill,header .lang button{background:#f4f4f5;color:#14161f;border-color:#d4d4d8}
+[aria-pressed=true],header [aria-pressed=true]{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+article{background:#2a3342;color:#fff;box-shadow:0 8px 22px #0004}
+.m,del{color:#a1a9b8}
+.sz{background:#05081a;border-color:#05081a;color:#fff;border-radius:99px;padding:5px 11px}
+footer{border-color:#ffffff1f}.p{color:#3b82f6}
+.st{background:#05081a;color:#86efac}
+.sec i,.tag{background:#2563eb}.sec hr{border-color:#2563eb55}.sec span{background:#f4f4f5}
 </style>
 </head>
 <body>
@@ -57,7 +80,7 @@ dialog::backdrop{background:#000c}
 const CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vQcK_0NeFjn1-_aV1c9o4rFVDr7VvhYIBnwqTwsW0yY64x2sSErdTIeLOWLqI-2I3ZMvAx-ZoCmWtZE/pub?gid=1674447448&single=true&output=csv';
 const T={
  en:{used:'Used',title:'INVENTORY',sub:'STOCK CATALOG',q:'Search by name or SKU...',all:'All',sneakers:'Sneakers',clothing:'Clothing',acc:'Accessories',size:'All sizes',def:'Default',low:'Lowest price',high:'Highest price',one:'product',many:'products',stock:'in stock',load:'Loading...',none:'No products found.',err:'Error loading stock. Please try again later and let me know via WhatsApp, thanks.'},
- pt:{used:'Usado',title:'INVENTÁRIO',sub:'CATÁLOGO DE STOCK',q:'Pesquisar por nome ou SKU...',all:'Todos',sneakers:'Sneakers',clothing:'Vestuário',acc:'Acessórios',size:'Todos os tamanhos',def:'Predefinição',low:'Preço crescente',high:'Preço decrescente',one:'produto',many:'produtos',stock:'em stock',load:'A carregar...',none:'Nenhum produto encontrado.',err:'Erro ao carregar o stock. Tenta novamente mais tarde e avisa-me pelo WhatsApp, obrigado.'}
+ pt:{used:'Usado',title:'INVENTÁRIO',sub:'CATÁLOGO DE STOCK',q:'Pesquisar por nome ou SKU...',all:'Todos',sneakers:'Sapatilhas',clothing:'Vestuário',acc:'Acessórios',size:'Todos os tamanhos',def:'Predefinição',low:'Preço crescente',high:'Preço decrescente',one:'produto',many:'produtos',stock:'em stock',load:'A carregar...',none:'Nenhum produto encontrado.',err:'Erro ao carregar o stock. Tenta novamente mais tarde e avisa-me pelo WhatsApp, obrigado.'}
 };
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -100,14 +123,19 @@ function render(){
   if(s!=='def')list.sort((a,b)=>s==='low'?a.price-b.price:b.price-a.price);
   if(state!=='ok'){$('count').textContent=t[state];$('grid').innerHTML='';return}
   $('count').textContent=list.length?`${list.length} ${list.length===1?t.one:t.many}`:t.none;
-  $('grid').innerHTML=list.map(p=>`<article>
+  const shoe='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 17V9l4 1.5 3-3 5 5c3 1.5 8 1 8 4.5v1H2zM2 15h13"/></svg>';
+  const svg=d=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+  const shirt=svg('M8 3 2 6l2 5 3-1v11h10V10l3 1 2-5-6-3a4 4 0 0 1-8 0Z'),bag=svg('M5 8h14l2 13H3zM8 10V7a4 4 0 0 1 8 0v3');
+  const card=p=>`<article>
+    <span class="tag">${t[p.cat]}</span>
     <img class="ph" loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}">
     <div class="b">
-      <div><div class="m">${t[p.cat]}${p.sku?' · '+esc(p.sku):''}</div><h2>${esc(p.name)}</h2>${p.used?`<span class="used">↻ ${t.used}</span>`:''}</div>
+      <div><div class="m">${p.sku?esc(p.sku):''}</div><h2>${esc(p.name)}</h2>${p.used?`<span class="used">↻ ${t.used}</span>`:''}</div>
       <div class="r">${Object.keys(p.sizes).sort(order).map(k=>`<span class="sz">${esc(k)}${p.sizes[k]>1?' ×'+p.sizes[k]:''}</span>`).join('')}</div>
       <footer><div><span class="p">${money(p.price)}</span>${p.retail>p.price?`<del>${money(p.retail)}</del>`:''}</div>
       <span class="st">● ${Object.values(p.sizes).reduce((a,b)=>a+b,0)} ${t.stock}</span></footer>
-    </div></article>`).join('');
+    </div></article>`;
+  $('grid').innerHTML=['sneakers','clothing','acc'].map(c=>{const l=list.filter(p=>p.cat===c);return l.length?`<div class="sec"><i>${{sneakers:shoe,clothing:shirt,acc:bag}[c]}</i><h3>${t[c]}</h3><span>${l.length} ${lang==='pt'?(l.length===1?'artigo':'artigos'):(l.length===1?'item':'items')}</span><hr></div>`+l.map(card).join(''):''}).join('');
 }
 $('q').oninput=$('size').onchange=$('sort').onchange=render;
 document.addEventListener('click',e=>{
