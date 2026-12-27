@@ -1,130 +1,122 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sneaker Inventory</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inventory · Stock Catalog</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f6;color:#09090b;font-family:Geist,Arial,sans-serif}
+.w{max-width:88rem;margin:auto;padding:0 clamp(16px,3vw,40px)}
+header{position:sticky;top:0;z-index:3;background:#fff;border-bottom:1px solid #0001}
+header .w{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:14px;padding-bottom:14px}
+h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.16em}
+small{font-size:11px;letter-spacing:.2em;color:#71717a}
+input,select,button{font:inherit;color:inherit;cursor:pointer}
+input{flex:1 1 240px;max-width:36rem;height:46px;padding:0 16px;border:1px solid #e4e4e7;border-radius:12px;background:#fafafa;font-size:16px;cursor:text}
+.r,.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill,select,.lang button{border:1px solid #e4e4e7;background:#fff;border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none;color:inherit}
+select{border-radius:12px}
+[aria-pressed=true]{background:#09090b!important;border-color:#09090b!important;color:#fff!important}
+.f{margin-top:20px}.f .s{margin-left:auto}
+#count{margin:18px 0 12px;font-weight:600;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;padding-bottom:48px}
+article{display:flex;flex-direction:column;background:#fff;border:1px solid #0001;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px #0001}
+article:hover{box-shadow:0 6px 16px #0001}
+.ph{aspect-ratio:4/3;width:100%;object-fit:contain;background:#fff;cursor:zoom-in}
+.b{display:flex;flex:1;flex-direction:column;gap:12px;padding:18px}
+.m{font-size:12px;color:#71717a;text-transform:uppercase;letter-spacing:.05em}
+h2{margin:4px 0 0;font-size:18px}
+.sz{border:1px solid #e4e4e7;background:#fafafa;border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600}
+footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f4f4f5;padding-top:14px}
+.p{font-size:24px;font-weight:700;color:#15803d}del{margin-left:8px;color:#71717a;font-size:14px}
+.st{background:#f0fdf4;color:#166534;border-radius:99px;padding:6px 12px;font-size:12px}
+dialog{border:0;border-radius:16px;padding:0;max-width:94vw}dialog img{display:block;max-width:94vw;max-height:90vh}
+dialog::backdrop{background:#000c}
+</style>
 </head>
 <body>
-    <div id="lightbox" class="lightbox">
-        <span class="close-btn">&times;</span>
-        <img class="lightbox-content" id="lightbox-img">
-        <div class="lightbox-caption"></div>
-    </div>
-
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <h1>SNEAKER INVENTORY</h1>
-                <div class="language-selector">
-                    <button id="lang-en" class="lang-btn active">EN</button>
-                    <button id="lang-pt" class="lang-btn">PT</button>
-                </div>
-            </div>
-            <div class="filters">
-                <div class="search-box">
-                    <i class="fas fa-search"></i>
-                    <input type="text" id="search" placeholder="Search sneakers...">
-                </div>
-                
-                <div class="sort-controls">
-                    <button id="sort-default" class="sort-btn active">
-                        <i class="fas fa-bars"></i> Default
-                    </button>
-                    <button id="sort-price-asc" class="sort-btn">
-                        <i class="fas fa-sort-amount-up"></i> Low-High
-                    </button>
-                    <button id="sort-price-desc" class="sort-btn">
-                        <i class="fas fa-sort-amount-down"></i> High-Low
-                    </button>
-                </div>
-                
-                <div class="size-filter-container">
-                    <button id="size-filter-toggle" class="filter-toggle-btn">
-                        <i class="fas fa-filter"></i> Filter by Size
-                    </button>
-                    <div class="size-filter-panel" id="size-filter-panel">
-                        <div class="size-group">
-                            <h4>EU Footwear</h4>
-                            <div class="size-options">
-                                <button class="size-option" data-size="34">34</button>
-                                <button class="size-option" data-size="35">35</button>
-                                <button class="size-option" data-size="35.5">35.5</button>
-                                <button class="size-option" data-size="36">36</button>
-                                <button class="size-option" data-size="36.5">36.5</button>
-                                <button class="size-option" data-size="36 2/3">36 2/3</button>
-                                <button class="size-option" data-size="37">37</button>
-                                <button class="size-option" data-size="37.5">37.5</button>
-                                <button class="size-option" data-size="37 1/3">37 1/3</button>
-                                <button class="size-option" data-size="38">38</button>
-                                <button class="size-option" data-size="38.5">38.5</button>
-                                <button class="size-option" data-size="38 2/3">38 2/3</button>
-                                <button class="size-option" data-size="39 1/3">39 1/3</button>
-                                <button class="size-option" data-size="39">39</button>
-                                <button class="size-option" data-size="39.5">39.5</button>
-                                <button class="size-option" data-size="40">40</button>
-                                <button class="size-option" data-size="40.5">40.5</button>
-                                <button class="size-option" data-size="41">41</button>
-                                <button class="size-option" data-size="41 1/3">41 1/3</button>
-                                <button class="size-option" data-size="42">42</button>
-                                <button class="size-option" data-size="42 2/3">42 2/3</button>
-                                <button class="size-option" data-size="42.5">42.5</button>
-                                <button class="size-option" data-size="43">43</button>
-                                <button class="size-option" data-size="43 1/3">43 1/3</button>
-                                <button class="size-option" data-size="44">44</button>
-                                <button class="size-option" data-size="44 2/3">44 2/3</button>
-                                <button class="size-option" data-size="45">45</button>
-                                <button class="size-option" data-size="45 1/3">45 1/3</button>
-                                <button class="size-option" data-size="46">46</button>
-                                <button class="size-option" data-size="47">47</button>
-                            </div>
-                        </div>
-                        <div class="size-group">
-                            <h4>Clothing</h4>
-                            <div class="size-options">
-                                <div class="size-option" data-size="XS">XS</div>
-                                <div class="size-option" data-size="S">S</div>
-                                <div class="size-option" data-size="M">M</div>
-                                <div class="size-option" data-size="L">L</div>
-                                <div class="size-option" data-size="XL">XL</div>
-                                <div class="size-option" data-size="XXL">XXL</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="selected-sizes" id="selected-sizes"></div>
-            </div>
-        </div>
-    </header>
-
-    <main class="container">
-        <div id="loading">
-            <div class="spinner"></div>
-            Loading inventory...
-        </div>
-        <div id="shoe-grid"></div>
-        <div id="no-results">
-            <i class="far fa-frown"></i>
-            <p>No matching sneakers found</p>
-            <button id="reset-filters">Reset Filters</button>
-        </div>
-    </main>
-
-    <footer>
-        <div class="container">
-            <p>© <span id="year"></span> Sneaker Inventory</p>
-            <p><span id="year"></span> Shipping prices are not included</p>
-        </div>
-    </footer>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-    <script src="script.js"></script>
+<header><div class="w">
+  <div><h1 id="title"></h1><small id="sub"></small></div>
+  <input id="q" type="search">
+  <div class="r lang">
+    <a class="pill" href="https://wa.me/351962163690" target="_blank" rel="noopener">WhatsApp</a>
+    <button data-l="en">EN</button><button data-l="pt">PT</button>
+  </div>
+</div></header>
+<main class="w">
+  <div class="f"><div class="r" id="cats"></div><div class="r s"><select id="size"></select><select id="sort"></select></div></div>
+  <div id="count" aria-live="polite"></div>
+  <div id="grid"></div>
+</main>
+<dialog id="zoom" onclick="this.close()"><img id="big" alt=""></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+<script>
+const CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vQcK_0NeFjn1-_aV1c9o4rFVDr7VvhYIBnwqTwsW0yY64x2sSErdTIeLOWLqI-2I3ZMvAx-ZoCmWtZE/pub?gid=1674447448&single=true&output=csv';
+const T={
+ en:{title:'INVENTORY',sub:'STOCK CATALOG',q:'Search by name or SKU...',all:'All',sneakers:'Sneakers',clothing:'Clothing',acc:'Accessories',size:'All sizes',def:'Default',low:'Lowest price',high:'Highest price',one:'product',many:'products',stock:'in stock',load:'Loading...',none:'No products found.',err:'Error loading stock. Please try again later and let me know via WhatsApp, thanks.'},
+ pt:{title:'INVENTÁRIO',sub:'CATÁLOGO DE STOCK',q:'Pesquisar por nome ou SKU...',all:'Todos',sneakers:'Sneakers',clothing:'Vestuário',acc:'Acessórios',size:'Todos os tamanhos',def:'Predefinição',low:'Preço crescente',high:'Preço decrescente',one:'produto',many:'produtos',stock:'em stock',load:'A carregar...',none:'Nenhum produto encontrado.',err:'Erro ao carregar o stock. Tenta novamente mais tarde e avisa-me pelo WhatsApp, obrigado.'}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let lang=navigator.language.startsWith('pt')?'pt':'en',cat='all',items=[],state='load';
+function num(v){
+  let s=String(v||'').replace(/[^\d.,]/g,'');
+  const d=Math.max(s.lastIndexOf(','),s.lastIndexOf('.'));
+  if(d>-1&&s.length-d<=3)s=s.slice(0,d).replace(/[.,]/g,'')+'.'+s.slice(d+1);
+  else s=s.replace(/[.,]/g,'');
+  return parseFloat(s)||0;
+}
+const money=n=>n?n.toFixed(2)+' €':'N/A';
+const sz=s=>s.replace(',','.').toUpperCase();
+const kind=s=>/^(XXS|XS|S|M|L|XL|XXL)$/i.test(s)?'clothing':/^\d/.test(s)?'sneakers':'acc';
+function group(rows){
+  const g={};
+  for(const r of rows){
+    if(!r.Name||!r.Size||/consign|hold|hide/i.test(r.notes||''))continue;
+    const sku=r.SKU&&r.SKU!=='-'?r.SKU:'';
+    const p=g[r.Name+'|'+sku]??={name:r.Name,sku,img:(r.image_url||'').replace('/view?usp=sharing','/uc?export=view'),price:num(r['Price + ship']),retail:num(r.Retail),cat:kind(r.Size),sizes:{}};
+    p.sizes[sz(r.Size)]=(p.sizes[sz(r.Size)]||0)+1;
+  }
+  return Object.values(g);
+}
+const order=(a,b)=>parseFloat(a)-parseFloat(b)||a.localeCompare(b);
+function options(el,list){const v=el.value;el.innerHTML=list.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');el.value=v;if(el.selectedIndex<0)el.selectedIndex=0}
+function labels(){
+  const t=T[lang];document.documentElement.lang=lang;
+  $('title').textContent=t.title;$('sub').textContent=t.sub;$('q').placeholder=t.q;
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  options($('sort'),[['def',t.def],['low',t.low],['high',t.high]]);
+  options($('size'),[['',t.size],...[...new Set(items.flatMap(p=>Object.keys(p.sizes)))].sort(order).map(s=>[s,s])]);
+  render();
+}
+function render(){
+  const t=T[lang],q=$('q').value.trim().toLowerCase(),size=$('size').value,s=$('sort').value;
+  $('cats').innerHTML=['all','sneakers','clothing','acc'].map(c=>`<button class="pill" data-c="${c}" aria-pressed="${c===cat}">${t[c]}</button>`).join('');
+  const list=items.filter(p=>(cat==='all'||p.cat===cat)&&(!size||p.sizes[size])&&(p.name+' '+p.sku).toLowerCase().includes(q));
+  if(s!=='def')list.sort((a,b)=>s==='low'?a.price-b.price:b.price-a.price);
+  if(state!=='ok'){$('count').textContent=t[state];$('grid').innerHTML='';return}
+  $('count').textContent=list.length?`${list.length} ${list.length===1?t.one:t.many}`:t.none;
+  $('grid').innerHTML=list.map(p=>`<article>
+    <img class="ph" loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}">
+    <div class="b">
+      <div><div class="m">${t[p.cat]}${p.sku?' · '+esc(p.sku):''}</div><h2>${esc(p.name)}</h2></div>
+      <div class="r">${Object.keys(p.sizes).sort(order).map(k=>`<span class="sz">${esc(k)}${p.sizes[k]>1?' ×'+p.sizes[k]:''}</span>`).join('')}</div>
+      <footer><div><span class="p">${money(p.price)}</span>${p.retail>p.price?`<del>${money(p.retail)}</del>`:''}</div>
+      <span class="st">● ${Object.values(p.sizes).reduce((a,b)=>a+b,0)} ${t.stock}</span></footer>
+    </div></article>`).join('');
+}
+$('q').oninput=$('size').onchange=$('sort').onchange=render;
+document.addEventListener('click',e=>{
+  if(e.target.dataset.l){lang=e.target.dataset.l;labels()}
+  if(e.target.dataset.c){cat=e.target.dataset.c;render()}
+  if(e.target.classList.contains('ph')){$('big').src=e.target.src;$('zoom').showModal()}
+});
+labels();
+fetch(CSV).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(text=>{
+  items=group(Papa.parse(text,{header:true,skipEmptyLines:true,transform:v=>v.trim()}).data);
+  state='ok';labels();
+}).catch(e=>{console.error(e);state='err';render()});
+</script>
 </body>
-
 </html>
-
-
-
