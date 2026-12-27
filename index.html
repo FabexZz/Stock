@@ -170,7 +170,11 @@ function render(){
 $('q').oninput=$('size').onchange=$('sort').onchange=render;
 document.addEventListener('click',e=>{
   if(e.target.dataset.l){lang=e.target.dataset.l;labels()}
-  if(e.target.dataset.c){cat=e.target.dataset.c;render()}
+  if(e.target.dataset.c){
+    cat=e.target.dataset.c;$('grid').classList.remove('in');render();
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      $('grid').animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'});
+  }
   if(e.target.classList.contains('ph')){$('big').src=e.target.src;$('zoom').showModal()}
 });
 labels();
