@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inventory · Stock Catalog</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f5f6;color:#09090b;font-family:Geist,Arial,sans-serif}
@@ -31,6 +32,7 @@ h2{margin:4px 0 0;font-size:18px}
 footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f4f4f5;padding-top:14px}
 .p{font-size:24px;font-weight:700;color:#15803d}del{margin-left:8px;color:#71717a;font-size:14px}
 .st{background:#f0fdf4;color:#166534;border-radius:99px;padding:6px 12px;font-size:12px}
+.used{display:inline-block;margin-top:12px;background:#fcd34d;color:#451a03;border-radius:99px;padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
 dialog{border:0;border-radius:16px;padding:0;max-width:94vw}dialog img{display:block;max-width:94vw;max-height:90vh}
 dialog::backdrop{background:#000c}
 </style>
@@ -54,8 +56,8 @@ dialog::backdrop{background:#000c}
 <script>
 const CSV='https://docs.google.com/spreadsheets/d/e/2PACX-1vQcK_0NeFjn1-_aV1c9o4rFVDr7VvhYIBnwqTwsW0yY64x2sSErdTIeLOWLqI-2I3ZMvAx-ZoCmWtZE/pub?gid=1674447448&single=true&output=csv';
 const T={
- en:{title:'INVENTORY',sub:'STOCK CATALOG',q:'Search by name or SKU...',all:'All',sneakers:'Sneakers',clothing:'Clothing',acc:'Accessories',size:'All sizes',def:'Default',low:'Lowest price',high:'Highest price',one:'product',many:'products',stock:'in stock',load:'Loading...',none:'No products found.',err:'Error loading stock. Please try again later and let me know via WhatsApp, thanks.'},
- pt:{title:'INVENTÁRIO',sub:'CATÁLOGO DE STOCK',q:'Pesquisar por nome ou SKU...',all:'Todos',sneakers:'Sneakers',clothing:'Vestuário',acc:'Acessórios',size:'Todos os tamanhos',def:'Predefinição',low:'Preço crescente',high:'Preço decrescente',one:'produto',many:'produtos',stock:'em stock',load:'A carregar...',none:'Nenhum produto encontrado.',err:'Erro ao carregar o stock. Tenta novamente mais tarde e avisa-me pelo WhatsApp, obrigado.'}
+ en:{used:'Used',title:'INVENTORY',sub:'STOCK CATALOG',q:'Search by name or SKU...',all:'All',sneakers:'Sneakers',clothing:'Clothing',acc:'Accessories',size:'All sizes',def:'Default',low:'Lowest price',high:'Highest price',one:'product',many:'products',stock:'in stock',load:'Loading...',none:'No products found.',err:'Error loading stock. Please try again later and let me know via WhatsApp, thanks.'},
+ pt:{used:'Usado',title:'INVENTÁRIO',sub:'CATÁLOGO DE STOCK',q:'Pesquisar por nome ou SKU...',all:'Todos',sneakers:'Sneakers',clothing:'Vestuário',acc:'Acessórios',size:'Todos os tamanhos',def:'Predefinição',low:'Preço crescente',high:'Preço decrescente',one:'produto',many:'produtos',stock:'em stock',load:'A carregar...',none:'Nenhum produto encontrado.',err:'Erro ao carregar o stock. Tenta novamente mais tarde e avisa-me pelo WhatsApp, obrigado.'}
 };
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -75,7 +77,8 @@ function group(rows){
   for(const r of rows){
     if(!r.Name||!r.Size||/consign|hold|hide/i.test(r.notes||''))continue;
     const sku=r.SKU&&r.SKU!=='-'?r.SKU:'';
-    const p=g[r.Name+'|'+sku]??={name:r.Name,sku,img:(r.image_url||'').replace('/view?usp=sharing','/uc?export=view'),price:num(r['Price + ship']),retail:num(r.Retail),cat:kind(r.Size),sizes:{}};
+    const used=/\b(used|usado)\b/i.test(r.notes||'');
+    const p=g[r.Name+'|'+sku+'|'+used]??={used,name:r.Name,sku,img:(r.image_url||'').replace('/view?usp=sharing','/uc?export=view'),price:num(r['Price + ship']),retail:num(r.Retail),cat:kind(r.Size),sizes:{}};
     p.sizes[sz(r.Size)]=(p.sizes[sz(r.Size)]||0)+1;
   }
   return Object.values(g);
@@ -100,7 +103,7 @@ function render(){
   $('grid').innerHTML=list.map(p=>`<article>
     <img class="ph" loading="lazy" src="${esc(p.img)}" alt="${esc(p.name)}">
     <div class="b">
-      <div><div class="m">${t[p.cat]}${p.sku?' · '+esc(p.sku):''}</div><h2>${esc(p.name)}</h2></div>
+      <div><div class="m">${t[p.cat]}${p.sku?' · '+esc(p.sku):''}</div><h2>${esc(p.name)}</h2>${p.used?`<span class="used">↻ ${t.used}</span>`:''}</div>
       <div class="r">${Object.keys(p.sizes).sort(order).map(k=>`<span class="sz">${esc(k)}${p.sizes[k]>1?' ×'+p.sizes[k]:''}</span>`).join('')}</div>
       <footer><div><span class="p">${money(p.price)}</span>${p.retail>p.price?`<del>${money(p.retail)}</del>`:''}</div>
       <span class="st">● ${Object.values(p.sizes).reduce((a,b)=>a+b,0)} ${t.stock}</span></footer>
