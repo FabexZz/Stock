@@ -68,6 +68,20 @@ header input:focus{outline:0;border-color:#3b82f6;box-shadow:0 0 0 4px #3b82f640
 #ship{text-align:center;color:#71717a;font-size:14px;margin:0;padding:8px 0 80px}
 #top{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;width:48px;height:48px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:22px;box-shadow:0 8px 20px #14161f55}
 #top[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+header .w>*{animation:down .6s ease both}header .w>:nth-child(2){animation-delay:.1s}header .w>:nth-child(3){animation-delay:.2s}
+.in>*{animation:up .6s ease backwards}
+.in>:nth-child(2){animation-delay:.08s}.in>:nth-child(3){animation-delay:.16s}.in>:nth-child(4){animation-delay:.24s}.in>:nth-child(5){animation-delay:.32s}.in>:nth-child(n+6){animation-delay:.4s}
+article{transition:translate .25s,box-shadow .25s}article:hover{translate:0 -6px;box-shadow:0 16px 32px #0005}
+.ph{transition:scale .35s}article:hover .ph{scale:1.05}
+.pill,#top,header a.pill.wa{transition:scale .15s}.pill:active,#top:active{scale:.93}header a.pill.wa:hover{scale:1.05}
+dialog[open]{animation:pop .25s ease}
+#grid[data-state=load]::after{content:"";width:34px;height:34px;margin:20px auto;grid-column:1/-1;border:4px solid #dbe3f0;border-top-color:#2563eb;border-radius:50%;animation:spin .8s linear infinite}
+}
+@keyframes down{from{opacity:0;translate:0 -16px}}
+@keyframes up{from{opacity:0;translate:0 26px}}
+@keyframes pop{from{opacity:0;scale:.9}}
+@keyframes spin{to{rotate:360deg}}
 </style>
 </head>
 <body>
@@ -131,6 +145,7 @@ function labels(){
   render();
 }
 function render(){
+  $('grid').dataset.state=state;
   const t=T[lang],q=$('q').value.trim().toLowerCase(),size=$('size').value,s=$('sort').value;
   $('cats').innerHTML=['all','sneakers','clothing','acc'].map(c=>`<button class="pill" data-c="${c}" aria-pressed="${c===cat}">${t[c]}</button>`).join('');
   const list=items.filter(p=>(cat==='all'||p.cat===cat)&&(!size||p.sizes[size])&&(p.name+' '+p.sku).toLowerCase().includes(q));
@@ -161,7 +176,7 @@ labels();
 addEventListener('scroll',()=>$('top').hidden=scrollY<400,{passive:true});
 fetch(CSV).then(r=>{if(!r.ok)throw r.status;return r.text()}).then(text=>{
   items=group(Papa.parse(text,{header:true,skipEmptyLines:true,transform:v=>v.trim()}).data);
-  state='ok';labels();
+  state='ok';labels();$('grid').classList.add('in');setTimeout(()=>$('grid').classList.remove('in'),1600);
 }).catch(e=>{console.error(e);state='err';render()});
 </script>
 </body>
